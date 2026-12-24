@@ -4,14 +4,12 @@ import type { Hex } from "../keys.ts"
 /**
  * 手順 4（server）　EncryptedExtensions
  *
- * EncryptedExtensions を作る。証明書の形式を client に伝えるメッセージ。
+ * EncryptedExtensions を作る。証明書の種類を client に知らせるメッセージ。
  *
  * @returns EncryptedExtensions（16進）
  */
 export function step04_make_encrypted_extensions(): Hex {
-  const extensions =
-    "0013" + with_length("02", 2) +   // client_certificate_type
-    "0014" + with_length("02", 2)     // server_certificate_type
+  const extensions = "0014" + with_length("02", 2)   // server_certificate_type: 公開鍵だけ
   return handshake_message("08", with_length(extensions, 2))
 }
 

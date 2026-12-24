@@ -6,7 +6,7 @@ import type { Hex } from "../keys.ts"
 const ED25519_PUBLIC_KEY = "302a300506032b6570032100"
 
 /**
- * 手順 6（server）、手順 10（client）　Certificate
+ * 手順 5（server）　Certificate
  *
  * 証明書の秘密鍵と公開鍵を作る。
  *
@@ -14,7 +14,7 @@ const ED25519_PUBLIC_KEY = "302a300506032b6570032100"
  * - `certificate_private_key`: 自分の証明書の秘密鍵（16進）。相手に送らない
  * - `certificate_public_key`: 自分の証明書の公開鍵（16進）
  */
-export function step06_make_keys() {
+export function step05_make_keys() {
   const pair = ed25519.keygen()
   return {
     certificate_private_key: bytesToHex(pair.secretKey),
@@ -23,19 +23,19 @@ export function step06_make_keys() {
 }
 
 /**
- * 手順 6（server）、手順 10（client）　Certificate
+ * 手順 5（server）　Certificate
  *
  * Certificate を作る。
  *
  * @param certificate_public_key - 自分の証明書の公開鍵（16進）
  * @returns Certificate（16進）。暗号化して相手に送る
  */
-export function step06_make_certificate(certificate_public_key: Hex): Hex {
+export function step05_make_certificate(certificate_public_key: Hex): Hex {
   return certificate(certificate_public_key)
 }
 
 /**
- * 手順 6（server）、手順 10（client）　Certificate
+ * 手順 5（server）　Certificate
  *
  * Certificate の形が正しいか確かめて、公開鍵を取り出す。
  *
@@ -44,7 +44,7 @@ export function step06_make_certificate(certificate_public_key: Hex): Hex {
  * - `peer_certificate_public_key`: 相手の証明書の公開鍵（16進）
  * @throws 形が違うとき
  */
-export function step06_check_certificate(heard: Hex) {
+export function step05_check_certificate(heard: Hex) {
   const peer_certificate_public_key = heard.slice(-68, -4)
   if (heard !== certificate(peer_certificate_public_key)) throw new Error("Certificate の形が違います")
   return { peer_certificate_public_key }

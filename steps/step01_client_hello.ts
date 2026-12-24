@@ -58,7 +58,6 @@ function client_hello(random: Hex, public_key: Hex): Hex {
     "002b" + with_length("020304", 2) +          // supported_versions: TLS 1.3
     "000a" + with_length("0002001d", 2) +        // supported_groups: X25519
     "000d" + with_length("00020807", 2) +        // signature_algorithms: Ed25519
-    "0013" + with_length("0102", 2) +            // client_certificate_type: 公開鍵だけ
     "0014" + with_length("0102", 2) +            // server_certificate_type: 公開鍵だけ
     "002d" + with_length("0101", 2) +            // psk_key_exchange_modes
     "0033" + with_length(with_length("001d" + with_length(public_key, 2), 2), 2)   // key_share

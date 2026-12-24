@@ -13,13 +13,13 @@ server が公開鍵を client に渡す。これによって、green_key（握�
 
 証明書と署名も渡す
 
-![届いた6個の値を確かめて、green_key と blue_key を作る](images/turn2_client.png)
+![届いた5個の値を確かめて、green_key と blue_key を作る](images/turn2_client.png)
 
-## 3. client の番：Certificate から Finished まで
+## 3. client の番：Finished
 
-client が証明書と署名を server に渡す。
+client が Finished（送り合った値が、途中で書き換えられていないことを確かめる文字列）を server に渡す。
 
-![Certificate から Finished までの3個の値を作って送る](images/turn3_client.png)
+![Finished を作って送る](images/turn3_client.png)
 
 ## 4. server の番：NewSessionTicket
 

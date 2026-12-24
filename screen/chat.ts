@@ -168,7 +168,7 @@ export async function wait<const Steps extends readonly PeerStep[]>(steps: Steps
   await end_turn()
   const first = steps[0]!.step
   const last = steps.at(-1)!.step
-  const range = first === last ? `手順 ${first} / 14` : `手順 ${first} から ${last} / 14`
+  const range = first === last ? `手順 ${first} / 11` : `手順 ${first} から ${last} / 11`
   progress.textContent = `${range}：${peer} からの値を待っています`
 
   let count = 0
@@ -176,7 +176,9 @@ export async function wait<const Steps extends readonly PeerStep[]>(steps: Steps
   for (const { step, name, not_sent, explained } of steps) {
     const title = step_name(step, name)
     if (!explained) await add_term(step)
-    peer_posts.set(step, await add_post(peer, explained ? [title] : [title, EXPLANATIONS[step]!.what]))
+    const { what, make } = EXPLANATIONS[step]!
+    const lines = not_sent ? [what] : [what, `作り方：\n${make}`]
+    peer_posts.set(step, await add_post(peer, explained ? [title] : [title, ...lines]))
     if (!not_sent) count += 1
   }
   const waiting = await add_post(peer, [`${peer} からの値を待っています`])
@@ -227,7 +229,7 @@ export async function confirm(question: string, value: Hex): Promise<void> {
  */
 export async function write(): Promise<string> {
   await end_turn()
-  progress.textContent = `${step_name(14, "Application Data")}：自分の番`
+  progress.textContent = `${step_name(11, "Application Data")}：自分の番`
   return input("会話の文", "送る", text => text)
 }
 
@@ -362,10 +364,10 @@ async function end_turn(): Promise<void> {
  *
  * @param step - 手順の番号
  * @param name - 名前
- * @returns 例：`"手順 6 / 14　Certificate"`
+ * @returns 例：`"手順 5 / 11　Certificate"`
  */
 function step_name(step: number, name: string): string {
-  return `手順 ${step} / 14　${name}`
+  return `手順 ${step} / 11　${name}`
 }
 
 /**
@@ -393,13 +395,13 @@ async function add_post(who: Role, lines: string[], above?: HTMLElement): Promis
  * @param step - 手順の番号
  */
 async function add_term(step: number): Promise<void> {
-  const term = TERMS[step]
-  if (!term) return
-  const post = document.createElement("section")
-  post.className = "post term"
-  post.append(post_name("用語"), document.createElement("article"))
-  log.append(post)
-  await add_lines(post, [term.title, term.text])
+  for (const { title, text } of TERMS[step] ?? []) {
+    const post = document.createElement("section")
+    post.className = "post term"
+    post.append(post_name("用語"), document.createElement("article"))
+    log.append(post)
+    await add_lines(post, [title, text])
+  }
 }
 
 /**

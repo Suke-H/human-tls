@@ -19,9 +19,13 @@ npm run client
 npm run server
 ```
 
-最初は必要な情報を相手に伝えることで通信確立させ（とても面倒な14ステップ付き）、そのあとは暗号化された会話を楽しもう。
+最初は必要な情報を相手に伝えることで通信確立させ（とても面倒な11ステップ付き）、そのあとは暗号化された会話を楽しもう。
+
+## デモ
+
+- [デモ](docs/demo.md)
 
 ## 参考
 
 - [RFC 9846: TLS 1.3](https://www.rfc-editor.org/rfc/rfc9846.html)
-- [IPA TLS暗号設定ガイドライン 図3](https://www.ipa.go.jp/security/crypto/guideline/gmcbt80000005ufv-att/ipa-cryptrec-gl-3001-3.1.1.pdf)
+- [IPA TLS暗号設定ガイドライン](https://www.ipa.go.jp/security/crypto/guideline/gmcbt80000005ufv-att/ipa-cryptrec-gl-3001-3.1.1.pdf)
