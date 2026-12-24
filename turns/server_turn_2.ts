@@ -16,7 +16,7 @@ async function server_sends(): Promise<void> {
   await wait_for_button(13, "NewSessionTicket")
   const blue_key = my_keys.read("blue_key")
   const new_session_ticket = step13_make_new_session_ticket()
-  await send(13, "NewSessionTicket", lock(blue_key.server, new_session_ticket), blue_key.server)
+  await send(lock(blue_key.server, new_session_ticket))
 }
 
 /** NewSessionTicket を待つ。 */
@@ -26,8 +26,8 @@ async function client_waits(): Promise<void> {
 
   // 手順 13　NewSessionTicket
   // チケットを受け取る。次に会話するとき、握手を短くするため
-  await wait_for_check(13, "NewSessionTicket", received.NewSessionTicket, blue_key.server)
+  await wait_for_check(13, "NewSessionTicket", received.NewSessionTicket)
   const new_session_ticket = unlock(blue_key.server, received.NewSessionTicket)
   step13_check_new_session_ticket(new_session_ticket)
-  await show_result(13, "NewSessionTicket", { "元に戻した NewSessionTicket": new_session_ticket })
+  await show_result(13)
 }

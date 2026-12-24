@@ -6,18 +6,27 @@ import type { Hex } from "../keys.ts"
 /**
  * 手順 1（client）　ClientHello
  *
- * 秘密鍵と、ClientHello を作る。
+ * 秘密鍵と公開鍵を作る。
  *
  * @returns
- * - `client_hello`: ClientHello（16進）。相手に送る
  * - `private_key`: 自分の秘密鍵（16進）。相手に送らない
+ * - `public_key`: 自分の公開鍵（16進）
  */
-export function step01_make_client_hello() {
-  const random = bytesToHex(randomBytes(32))
+export function step01_make_keys() {
   const pair = x25519.keygen()
-  const private_key = bytesToHex(pair.secretKey)
-  const public_key = bytesToHex(pair.publicKey)
-  return { client_hello: client_hello(random, public_key), private_key }
+  return { private_key: bytesToHex(pair.secretKey), public_key: bytesToHex(pair.publicKey) }
+}
+
+/**
+ * 手順 1（client）　ClientHello
+ *
+ * ClientHello を作る。
+ *
+ * @param public_key - 自分の公開鍵（16進）
+ * @returns ClientHello（16進）。相手に送る
+ */
+export function step01_make_client_hello(public_key: Hex): Hex {
+  return client_hello(bytesToHex(randomBytes(32)), public_key)
 }
 
 /**

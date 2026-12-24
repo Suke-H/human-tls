@@ -22,8 +22,8 @@ export function step03_make_green_key(private_key: Hex, peer_public_key: Hex, ha
     x25519.getSharedSecret(hexToBytes(private_key), hexToBytes(peer_public_key)))
   const secret = handshake_secret(shared_key)
   const green_key: KeyPair = {
-    client: make_key("green_key.client", derive_secret(secret, "c hs traffic", handshake_log)),
-    server: make_key("green_key.server", derive_secret(secret, "s hs traffic", handshake_log)),
+    client: make_key("green_key（client用）", derive_secret(secret, "c hs traffic", handshake_log)),
+    server: make_key("green_key（server用）", derive_secret(secret, "s hs traffic", handshake_log)),
   }
   return { shared_key, green_key }
 }

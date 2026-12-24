@@ -1,6 +1,6 @@
-import type { Hex, Key, KeyPair } from "../keys.ts"
+import type { Hex, KeyPair } from "../keys.ts"
 import { role, talk_log, type Role } from "../state.ts"
-import { EXPLANATIONS } from "./explanations.ts"
+import { EXPLANATIONS, KEYS_EXPLANATIONS, TERMS } from "./explanations.ts"
 
 const peer: Role = role === "client" ? "server" : "client"
 
@@ -37,8 +37,10 @@ const submit = element("submit")
 const error = element("error")
 
 let sent_in_turn: Hex[] = []
-let only_post: HTMLElement | undefined   // 相手の番の手順が1つだけのとき、その発言
-let last_received: HTMLElement           // 最後に値が届いた発言
+let sent_post: HTMLElement                         // 最後に送る値を表示した、自分の発言
+let own_post: HTMLElement                          // 今の手順の、自分の発言
+let last_post: HTMLElement | undefined             // 最後に表示した発言
+const peer_posts = new Map<number, HTMLElement>()  // 左に並んだ相手の発言。手順の番号で取り出す
 const sent = new Set<Hex>()
 
 element("who").append(icon(role), `自分は ${role}`)
@@ -56,7 +58,7 @@ box.addEventListener("keydown", event => {
 })
 
 /**
- * 自分の手順と作り方を右に表示して、「作る」が押されるのを待つ。
+ * 自分の手順と作り方を右に表示して、「作る」が押されるのを待つ。相手の同じ手順が左にあれば、そのすぐ下に表示する。
  *
  * @param step - 手順の番号
  * @param name - 作るものの名前。例：`"Certificate"`
@@ -64,34 +66,50 @@ box.addEventListener("keydown", event => {
 export async function wait_for_button(step: number, name: string): Promise<void> {
   progress.textContent = `${step_name(step, name)}：自分の番`
   const { what, make } = EXPLANATIONS[step]!
-  const post = await add_post(role, [step_name(step, name), what, `作り方：${make}`])
-  await work(post, "作る", "作っています", "作りました")
+  const above = peer_posts.get(step)
+  if (!above) await add_term(step)
+  const lines = above ? [`作り方：\n${make}`] : [what, `作り方：\n${make}`]
+  own_post = await add_post(role, [step_name(step, name), ...lines], above)
+  await work(own_post, "作る", "作っています")
 }
 
 /**
- * 届いた値を左に、確かめ方を右に表示して、「確かめる」が押されるのを待つ。
+ * メッセージの前に作る秘密鍵と公開鍵の作り方を右に表示して、「作る」が押されるのを待つ。
+ *
+ * @param step - 手順の番号
+ * @param name - 手順の名前。例：`"Certificate"`
+ */
+export async function wait_for_keys_button(step: number, name: string): Promise<void> {
+  progress.textContent = `${step_name(step, name)}：自分の番`
+  const { what, make } = KEYS_EXPLANATIONS[step]!
+  own_post = await add_post(role, [step_name(step, name), what, `作り方：\n${make}`])
+  await work(own_post, "作る", "作っています")
+}
+
+/**
+ * 届いた値を左に、確かめ方をそのすぐ下の右に表示して、「確かめる」が押されるのを待つ。
  *
  * @param step - 手順の番号
  * @param name - メッセージの名前。例：`"Certificate"`
  * @param value - 届いた値（16進）
- * @param key - 暗号化に使われた鍵。暗号化されていなければ省略
  */
-export async function wait_for_check(step: number, name: string, value: Hex, key?: Key): Promise<void> {
-  await show_received(step, name, value, key)
+export async function wait_for_check(step: number, name: string, value: Hex): Promise<void> {
+  await show_received(step, value)
   progress.textContent = `${step_name(step, name)}：自分が確かめる番`
-  const post = await add_post(role, [step_name(step, name), `確かめ方：${EXPLANATIONS[step]!.check}`])
-  await work(post, "確かめる", "確かめています", "計算しました")
+  const lines = [step_name(step, name), `確かめ方：${EXPLANATIONS[step]!.check}`]
+  own_post = await add_post(role, lines, peer_posts.get(step))
+  await work(own_post, "確かめる", "確かめています")
 }
 
 /**
- * 確かめて分かったことを、右に表示する。
+ * 確かめて分かったことを、確かめ方と同じ発言に加える。
  *
  * @param step - 手順の番号
- * @param name - メッセージの名前。例：`"Certificate"`
  * @param values - 中に入っていた値の名前と、値（16進）
  */
-export async function show_result(step: number, name: string, values: Record<string, Hex>): Promise<void> {
-  await show(`${step_name(step, name)}\n結果：${EXPLANATIONS[step]!.result}`, values)
+export async function show_result(step: number, values: Record<string, Hex> = {}): Promise<void> {
+  await add_lines(own_post, [`結果：${EXPLANATIONS[step]!.result}`])
+  await show(values)
 }
 
 /**
@@ -101,41 +119,43 @@ export async function show_result(step: number, name: string, values: Record<str
  * @param name - メッセージの名前
  */
 export async function show_talk_step(step: number, name: string): Promise<void> {
+  await end_turn()
   const { what, make, check } = EXPLANATIONS[step]!
-  await add_post(role, [step_name(step, name), what, `送るとき：${make}`, `受け取ったとき：${check}`])
+  await add_post(role, [step_name(step, name), what, `送るとき：${make}`, `届いたとき：${check}`])
 }
 
 /**
- * 届いた値を、左に表示する。
+ * 届いた値を、左にある同じ手順の発言に加える。
  *
  * @param step - 手順の番号
- * @param name - メッセージの名前
  * @param value - 届いた値（16進）
- * @param key - 暗号化に使われた鍵。暗号化されていなければ省略
  */
-export async function show_received(step: number, name: string, value: Hex, key?: Key): Promise<void> {
-  const post = only_post ?? await add_post(peer, [step_name(step, name)])
-  only_post = undefined
-  last_received = post
-  await add_lines(post, [...(key ? encrypted_with(key) : ["届いた値"]), value])
+export async function show_received(step: number, value: Hex): Promise<void> {
+  last_post = peer_posts.get(step)!
+  await add_lines(last_post, [value])
 }
 
 /**
- * 相手に送るメッセージを、送る案内と一緒に右に表示する。
+ * 相手に送る値を、今の手順の発言に加える。
  *
- * @param step - 手順の番号
- * @param name - メッセージの名前。例：`"Certificate"`
  * @param value - 相手に送る値（16進）
- * @param key - 暗号化に使った鍵。暗号化していなければ省略
- * @param text - 会話の文。握手のメッセージなら省略
  */
-export async function send(step: number, name: string, value: Hex, key?: Key, text?: string): Promise<void> {
+export async function send(value: Hex): Promise<void> {
   sent.add(value)
   sent_in_turn.push(value)
-  const lines = [step_name(step, name), ...encrypted_with(key), value, `この値を ${peer} に送ってください`]
-  const post = await add_post(role, text === undefined ? lines : [text, ...lines])
-  const button = add_button(post, "コピー")
-  button.onclick = () => copy(button, value)
+  sent_post = own_post
+  await add_lines(sent_post, [value])
+}
+
+/**
+ * 会話の文と、暗号化した値を右に表示する。
+ *
+ * @param text - 会話の文
+ * @param value - 相手に送る値（16進）
+ */
+export async function send_text(text: string, value: Hex): Promise<void> {
+  own_post = await add_post(role, [text])
+  await send(value)
 }
 
 /**
@@ -152,31 +172,26 @@ export async function wait<const Steps extends readonly PeerStep[]>(steps: Steps
   progress.textContent = `${range}：${peer} からの値を待っています`
 
   let count = 0
-  only_post = undefined
+  peer_posts.clear()
   for (const { step, name, not_sent, explained } of steps) {
     const title = step_name(step, name)
-    const post = await add_post(peer, explained ? [title] : [title, EXPLANATIONS[step]!.what])
+    if (!explained) await add_term(step)
+    peer_posts.set(step, await add_post(peer, explained ? [title] : [title, EXPLANATIONS[step]!.what]))
     if (!not_sent) count += 1
-    if (steps.length === 1) only_post = post
   }
   const waiting = await add_post(peer, [`${peer} からの値を待っています`])
-  const dots = moving_dots()
-  waiting.querySelector("article")!.append(dots)
+  waiting.querySelector("article")!.append(moving_dots())
   scroll()
 
   const names = steps.filter(step => !step.not_sent).map(step => step.name)
   const question = count === 1 ? `${peer} から受け取った ${names[0]}` : `${peer} から受け取った${count}個の値`
   const values = await input(question, "受け取る", text => read_values(text, count))
-  waiting.querySelector("article p")!.textContent = count === 1
-    ? `${peer} から受け取りました`
-    : `${peer} から${count}個の値を受け取りました。1つずつ確かめます`
-  dots.remove()
-  scroll()
+  waiting.remove()
   return Object.fromEntries(names.map((name, i) => [name, values[i]!])) as Received<Steps>
 }
 
 /**
- * 値を右に表示して、「同じ」が押されるのを待つ。
+ * 質問と値を今の手順の発言に加えて、「同じ」が押されるのを待つ。
  *
  * @param question - 質問
  * @param value - 確かめる値（16進）
@@ -184,7 +199,8 @@ export async function wait<const Steps extends readonly PeerStep[]>(steps: Steps
  */
 export async function confirm(question: string, value: Hex): Promise<void> {
   progress.textContent = "公開鍵の確認：自分の番"
-  const post = await add_post(role, [question, value])
+  const post = own_post
+  await add_lines(post, [question, value])
   const same = add_button(post, "同じ")
   const different = add_button(post, "違う")
   return new Promise((resolve, reject) => {
@@ -221,36 +237,27 @@ export async function write(): Promise<string> {
  * @param text - 会話の文
  */
 export function add_text(text: string): void {
-  last_received.querySelector("article")!.append(paragraph(text))
-  scroll()
+  const p = paragraph(text)
+  last_post!.querySelector("article")!.append(p)
+  p.scrollIntoView({ block: "nearest" })
 }
 
 /**
- * 自分が持っている値を、右に表示する。
+ * 自分が持っている値を、今の手順の発言に加える。
  *
- * @param title - 説明
  * @param values - 名前と値（16進）
  */
-export async function show(title: string, values: Record<string, Hex>): Promise<void> {
-  await add_post(role, [title, ...Object.entries(values).map(([name, value]) => `${name}\n${value}`)])
+export async function show(values: Record<string, Hex>): Promise<void> {
+  await add_lines(own_post, Object.entries(values).map(([name, value]) => `${name}\n${value}`))
 }
 
 /**
- * 作った鍵を、右に表示する。
+ * 作った鍵を、今の手順の発言に加える。
  *
- * @param step - 手順の番号
- * @param name - 鍵の名前
  * @param pair - 鍵
  */
-export async function show_key_pair(step: number, name: string, pair: KeyPair): Promise<void> {
-  const use = step === 3 ? "握手の値" : "手順 13 からの値"
-  const values: Record<string, Hex> = {}
-  for (const [sender, receiver] of [["client", "server"], ["server", "client"]] as const) {
-    const key = pair[sender]
-    values[`${key.name} の key：${sender} が送る${use}を暗号化し、${receiver} が元に戻す鍵`] = key.key
-    values[`${key.name} の iv：何個目の値かと混ぜて、毎回違う暗号文にするための値`] = key.iv
-  }
-  await show(step_name(step, name), values)
+export async function show_key_pair(pair: KeyPair): Promise<void> {
+  await show({ [pair.server.name]: pair.server.key, [pair.client.name]: pair.client.key })
 }
 
 /**
@@ -263,7 +270,7 @@ export async function stop(reason: unknown): Promise<void> {
   const message = reason instanceof Error ? reason.message : String(reason)
   progress.textContent = "止まりました"
   form.hidden = true
-  await add_post(role, [`止まりました。${message}`, "2人とも画面を開き直して、最初からやり直してください"])
+  await add_post(role, [`止まりました。${message}`, "2人とも画面を開き直して、最初からやり直してください"], last_post)
 }
 
 /**
@@ -272,18 +279,17 @@ export async function stop(reason: unknown): Promise<void> {
  * @param post - ボタンを加える発言
  * @param title - ボタンの文字
  * @param doing - 作業中に表示する文
- * @param done - 作業の後に表示する文
  */
-async function work(post: HTMLElement, title: string, doing: string, done: string): Promise<void> {
+async function work(post: HTMLElement, title: string, doing: string): Promise<void> {
   const button = add_button(post, title)
   button.focus({ preventScroll: true })
   await new Promise(resolve => { button.onclick = resolve })
   const status = paragraph(doing)
   const working = moving_dots()
   button.replaceWith(status, working)
-  scroll()
+  working.scrollIntoView({ block: "nearest" })
   await sleep(WORK_DURATION)
-  status.textContent = done
+  status.remove()
   working.remove()
 }
 
@@ -337,15 +343,18 @@ function read_values(text: string, expected: number): Hex[] {
   return values
 }
 
-/** 自分が続けて送った値が2つ以上あれば、まとめてコピーするボタンを表示する。 */
+/** 自分の番に送る値を、まとめて1つのボタンでコピーできるようにする。 */
 async function end_turn(): Promise<void> {
-  if (sent_in_turn.length > 1) {
-    const values = sent_in_turn.join("\n")
-    const post = await add_post(role, [`ここまでの${sent_in_turn.length}個の値を ${peer} に送ってください`])
-    const button = add_button(post, "まとめてコピー")
-    button.onclick = () => copy(button, values)
-  }
+  const count = sent_in_turn.length
+  if (count === 0) return
+  const values = sent_in_turn.join("\n")
   sent_in_turn = []
+  const line = count === 1 ? `この値を ${peer} に送ってください` : `${count}個の値を ${peer} に送ってください`
+  let post = sent_post
+  if (post === last_post) await add_lines(post, [line])
+  else post = await add_post(role, [line])
+  const button = add_button(post, count === 1 ? "コピー" : "まとめてコピー")
+  button.onclick = () => copy(button, values)
 }
 
 /**
@@ -360,33 +369,49 @@ function step_name(step: number, name: string): string {
 }
 
 /**
- * 吹き出しに表示する、鍵の名前の行を作る。
- *
- * @param key - 暗号化に使った鍵
- * @returns 表示する行の配列。鍵がなければ空
- */
-function encrypted_with(key?: Key): string[] {
-  return key ? [`${key.name} で暗号化した値`] : []
-}
-
-/**
  * アイコンと名前を付けた発言を加えて、1行ずつ表示する。自分は右、相手は左に表示する。
  *
  * @param who - 発言した人
  * @param lines - 表示する行
+ * @param above - この発言のすぐ下に割り込ませる。省略すると一番下に加える
  * @returns 加えた発言
  */
-async function add_post(who: Role, lines: string[]): Promise<HTMLElement> {
+async function add_post(who: Role, lines: string[], above?: HTMLElement): Promise<HTMLElement> {
   const post = document.createElement("section")
   post.className = who === role ? "post mine" : "post"
-  const name = document.createElement("p")
-  name.className = "name"
-  name.textContent = who
-  const bubble = document.createElement("article")
-  post.append(icon(who), name, bubble)
-  log.append(post)
+  post.append(icon(who), post_name(who), document.createElement("article"))
+  if (above) above.after(post)
+  else log.append(post)
+  last_post = post
   await add_lines(post, lines)
   return post
+}
+
+/**
+ * 手順の前に、大事な用語の説明を表示する。用語がない手順では何もしない。
+ *
+ * @param step - 手順の番号
+ */
+async function add_term(step: number): Promise<void> {
+  const term = TERMS[step]
+  if (!term) return
+  const post = document.createElement("section")
+  post.className = "post term"
+  post.append(post_name("用語"), document.createElement("article"))
+  log.append(post)
+  await add_lines(post, [term.title, term.text])
+}
+
+/**
+ * 吹き出しの上に表示する名前を作る。
+ *
+ * @param text - 名前
+ * @returns 名前
+ */
+function post_name(text: string): HTMLElement {
+  const name = paragraph(text)
+  name.className = "name"
+  return name
 }
 
 /**
@@ -475,7 +500,7 @@ function add_button(post: HTMLElement, title: string): HTMLButtonElement {
   button.type = "button"
   button.textContent = title
   post.querySelector("article")!.append(button)
-  scroll()
+  button.scrollIntoView({ block: "nearest" })
   return button
 }
 

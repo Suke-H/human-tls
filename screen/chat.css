@@ -55,6 +55,15 @@ header {
   grid-template-columns: minmax(0, auto) 44px;
   align-self: flex-end;
 }
+.term {
+  grid-template-columns: minmax(0, auto);
+  align-self: center;
+}
+.term article {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+}
 .icon {
   display: grid;
   place-items: center;

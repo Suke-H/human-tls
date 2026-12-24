@@ -8,18 +8,30 @@ const ED25519_PUBLIC_KEY = "302a300506032b6570032100"
 /**
  * 手順 6（server）、手順 10（client）　Certificate
  *
- * 証明書の鍵と、Certificate を作る。Certificate は、証明書の公開鍵を相手に伝えるメッセージ。
+ * 証明書の秘密鍵と公開鍵を作る。
  *
  * @returns
- * - `certificate`: Certificate（16進）。相手に送る
- * - `certificate_public_key`: 自分の証明書の公開鍵（16進）。Certificate に入っている
  * - `certificate_private_key`: 自分の証明書の秘密鍵（16進）。相手に送らない
+ * - `certificate_public_key`: 自分の証明書の公開鍵（16進）
  */
-export function step06_make_certificate() {
+export function step06_make_keys() {
   const pair = ed25519.keygen()
-  const certificate_public_key = bytesToHex(pair.publicKey)
-  const certificate_private_key = bytesToHex(pair.secretKey)
-  return { certificate: certificate(certificate_public_key), certificate_public_key, certificate_private_key }
+  return {
+    certificate_private_key: bytesToHex(pair.secretKey),
+    certificate_public_key: bytesToHex(pair.publicKey),
+  }
+}
+
+/**
+ * 手順 6（server）、手順 10（client）　Certificate
+ *
+ * Certificate を作る。
+ *
+ * @param certificate_public_key - 自分の証明書の公開鍵（16進）
+ * @returns Certificate（16進）。暗号化して相手に送る
+ */
+export function step06_make_certificate(certificate_public_key: Hex): Hex {
+  return certificate(certificate_public_key)
 }
 
 /**

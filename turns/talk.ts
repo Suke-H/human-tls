@@ -1,6 +1,6 @@
 import { lock_text, unlock_text } from "../crypto/lock.ts"
 import type { Key } from "../keys.ts"
-import { add_text, send, show_received, show_talk_step, wait, write } from "../screen/chat.ts"
+import { add_text, send_text, show_received, show_talk_step, wait, write } from "../screen/chat.ts"
 import { my_keys, role, talk_log } from "../state.ts"
 
 /** client から順番に、交互に会話する。 */
@@ -29,7 +29,7 @@ export async function talk(): Promise<void> {
  */
 async function say(key: Key): Promise<string> {
   const text = await write()
-  await send(14, "Application Data", lock_text(key, text), key, text)
+  await send_text(text, lock_text(key, text))
   return text
 }
 
@@ -41,7 +41,7 @@ async function say(key: Key): Promise<string> {
  */
 async function read(key: Key): Promise<string> {
   const received = await wait([{ step: 14, name: "Application Data", explained: true }])
-  await show_received(14, "Application Data", received["Application Data"], key)
+  await show_received(14, received["Application Data"])
   const text = unlock_text(key, received["Application Data"])
   add_text(text)
   return text
