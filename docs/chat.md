@@ -6,7 +6,7 @@
 
 ## 手順 1
 
-> > **client**　手順 1 / 11　ClientHello
+> > **client**　手順 1 / 10　ClientHello
 > >
 > > client の秘密鍵と公開鍵を作る
 > >
@@ -20,7 +20,7 @@
 > >
 > > client の公開鍵<br>`aff3860f…d3b1a149`
 
-> > **client**　手順 1 / 11　ClientHello
+> > **client**　手順 1 / 10　ClientHello
 > >
 > > client の公開鍵を server に渡す
 > >
@@ -39,7 +39,7 @@
 
 server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞれのすぐ下に client の返事が入る。
 
-> **server**　手順 2 / 11　ServerHello
+> **server**　手順 2 / 10　ServerHello
 >
 > server の公開鍵を client に渡す
 >
@@ -48,7 +48,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 >
 > `02000056…8747491b`
 
-> > **client**　手順 2 / 11　ServerHello
+> > **client**　手順 2 / 10　ServerHello
 > >
 > > 確かめ方：使う暗号（例：AES-128-GCM）が、client の送ったものと同じか
 > >
@@ -61,11 +61,11 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 **用語：green_key とは**<br>
 「握手（この通信確立までの手順）」を暗号化する共通鍵
 
-> **server**　手順 3 / 11　green_key
+> **server**　手順 3 / 10　green_key
 >
 > 2人がそれぞれの画面で、同じ green_key を作る
 
-> > **client**　手順 3 / 11　green_key
+> > **client**　手順 3 / 10　green_key
 > >
 > > 作り方：<br>
 > > 共通鍵 = client の秘密鍵 + server の公開鍵 = server の秘密鍵 + client の公開鍵<br>
@@ -86,7 +86,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 **用語：EncryptedExtensions とは**<br>
 証明書の種類を、server が client に知らせる文字列。種類は、名前や期限も入ったふつうの証明書（00）と、公開鍵だけの証明書（02）がある
 
-> **server**　手順 4 / 11　EncryptedExtensions
+> **server**　手順 4 / 10　EncryptedExtensions
 >
 > 公開鍵だけの証明書（02）を使う、と知らせる
 >
@@ -96,7 +96,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 >
 > `9d14263d…5f2d9735`
 
-> > **client**　手順 4 / 11　EncryptedExtensions
+> > **client**　手順 4 / 10　EncryptedExtensions
 > >
 > > 確かめ方：届いた値をgreen_keyで復号して、0800000700050014000102 になるか
 > >
@@ -104,7 +104,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 > >
 > > 結果：なった。公開鍵だけの証明書を使う
 
-> **server**　手順 5 / 11　Certificate
+> **server**　手順 5 / 10　Certificate
 >
 > server の証明書の公開鍵を、green_keyで暗号化して client に見せる
 >
@@ -113,7 +113,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 >
 > `d281be80…20fc3743`
 
-> > **client**　手順 5 / 11　Certificate
+> > **client**　手順 5 / 10　Certificate
 > >
 > > 確かめ方：届いた値をgreen_keyで復号して、証明書の公開鍵を取り出す
 > >
@@ -132,7 +132,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 
 出典：[RFC 8446（TLS 1.3）](https://www.rfc-editor.org/rfc/rfc8446.html) 4.4.3 節（画面には出さない）
 
-> **server**　手順 6 / 11　CertificateVerify
+> **server**　手順 6 / 10　CertificateVerify
 >
 > server が署名を、green_keyで暗号化して見せる
 >
@@ -142,7 +142,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 >
 > `83b6bc4f…738d72be`
 
-> > **client**　手順 6 / 11　CertificateVerify
+> > **client**　手順 6 / 10　CertificateVerify
 > >
 > > 確かめ方：届いた値をgreen_keyで復号して、出てきた署名を server の証明書の公開鍵で確かめる
 > >
@@ -153,7 +153,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 **用語：Finished とは**<br>
 送り合った値が、途中で書き換えられていないことを確かめる文字列
 
-> **server**　手順 7 / 11　Finished
+> **server**　手順 7 / 10　Finished
 >
 > server が Finished を、green_keyで暗号化して client に見せる
 >
@@ -163,7 +163,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 >
 > `53b8dd52…3ee80bd3`
 
-> > **client**　手順 7 / 11　Finished
+> > **client**　手順 7 / 10　Finished
 > >
 > > 確かめ方：届いた値をgreen_keyで復号して出てきた確認の値と、client が同じ式で計算した確認の値が同じか
 > >
@@ -174,11 +174,11 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 **用語：blue_key とは**<br>
 「会話」を暗号化する共通鍵
 
-> **server**　手順 8 / 11　blue_key
+> **server**　手順 8 / 10　blue_key
 >
 > 2人がそれぞれの画面で、同じ blue_key を作る
 
-> > **client**　手順 8 / 11　blue_key
+> > **client**　手順 8 / 10　blue_key
 > >
 > > 作り方：<br>
 > > blue_key（server用） = 共通鍵 + ClientHello から server の Finished までの全部の値 + 「server用」の文字<br>
@@ -194,7 +194,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 
 ## 手順 9
 
-> > **client**　手順 9 / 11　Finished
+> > **client**　手順 9 / 10　Finished
 > >
 > > client が Finished を、green_keyで暗号化して server に見せる
 > >
@@ -212,31 +212,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 
 ## 手順 10
 
-**用語：チケットとは**<br>
-一度握手した相手だと示す値
-
-> **server**　手順 10 / 11　NewSessionTicket
->
-> server がチケットを、blue_keyで暗号化して client に渡す
->
-> 作り方：<br>
-> NewSessionTicket = 乱数で作ったチケットを、blue_keyで暗号化
->
-> `15fce3b1…ca38ef04`
-
-> > **client**　手順 10 / 11　NewSessionTicket
-> >
-> > 確かめ方：届いた値をblue_keyで復号して、チケットが出てくるか
-> >
-> > `[確かめる]`
-> >
-> > 結果：チケットだった。これで握手は終わり
-
----
-
-## 手順 11
-
-> > **client**　手順 11 / 11　Application Data
+> > **client**　手順 10 / 10　Application Data
 > >
 > > これで通信が確立した！ようやく会話をblue_keyで暗号・復号し、送り合うことができる
 > >
@@ -250,7 +226,7 @@ server の手順 2 から 8 が左に並ぶ。5個の値を貼ると、それぞ
 > >
 > > この値を server に送ってください　`[コピー]`
 
-> **server**　手順 11 / 11　Application Data
+> **server**　手順 10 / 10　Application Data
 >
 > `5f766780…c7c1e1b9`
 >

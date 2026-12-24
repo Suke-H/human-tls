@@ -7,9 +7,9 @@ import { my_keys, role, talk_log } from "../state.ts"
 export async function talk(): Promise<void> {
   const blue_key = my_keys.read("blue_key")
 
-  // 手順 11　Application Data
+  // 手順 10　Application Data
   // 会話の文を blue_key で暗号化して、交互に送り合う。2人だけが読めるようにするため
-  await show_talk_step(11, "Application Data")
+  await show_talk_step(10, "Application Data")
   while (true) {
     if (role === "client") {
       talk_log.push({ who: "client", text: await say(blue_key.client) })
@@ -40,8 +40,8 @@ async function say(key: Key): Promise<string> {
  * @returns 相手が入力した文
  */
 async function read(key: Key): Promise<string> {
-  const received = await wait([{ step: 11, name: "Application Data", explained: true }])
-  await show_received(11, received["Application Data"])
+  const received = await wait([{ step: 10, name: "Application Data", explained: true }])
+  await show_received(10, received["Application Data"])
   const text = unlock_text(key, received["Application Data"])
   add_text(text)
   return text

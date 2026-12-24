@@ -17,18 +17,12 @@ server が公開鍵を client に渡す。これによって、green_key（握�
 
 ## 3. client の番：Finished
 
-client が Finished（送り合った値が、途中で書き換えられていないことを確かめる文字列）を server に渡す。
+client が Finished（送り合った値が、途中で書き換えられていないことを確かめる文字列）を server に渡す。これで通信確立！
 
 ![Finished を作って送る](images/turn3_client.png)
 
-## 4. server の番：NewSessionTicket
-
-server がチケット（一度握手した相手だと示す値）を client に渡す。これで通信確立！
-
-![届いたチケットを確かめる](images/turn4_client.png)
-
-## 5. 会話
+## 4. 会話
 
 blue_keyを使って、お互いに暗号・復号により会話
 
-![会話の文を暗号化して送り、届いた文を復号する](images/turn5_client.png)
+![会話の文を暗号化して送り、届いた文を復号する](images/turn4_client.png)

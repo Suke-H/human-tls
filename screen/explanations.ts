@@ -18,7 +18,7 @@ export type Term = {
   text: string    // 何か
 }
 
-/** 11手順の説明。手順の番号で取り出す。 */
+/** 10手順の説明。手順の番号で取り出す。 */
 export const EXPLANATIONS: Record<number, Explanation> = {
   1: {
     what: "client の公開鍵を server に渡す",
@@ -90,12 +90,6 @@ export const EXPLANATIONS: Record<number, Explanation> = {
     result: "同じだった。送り合った値は、書き換えられていない",
   },
   10: {
-    what: "server がチケットを、blue_keyで暗号化して client に渡す",
-    make: "NewSessionTicket = 乱数で作ったチケットを、blue_keyで暗号化",
-    check: "届いた値をblue_keyで復号して、チケットが出てくるか",
-    result: "チケットだった。これで握手は終わり",
-  },
-  11: {
     what: "これで通信が確立した！ようやく会話をblue_keyで暗号・復号し、送り合うことができる",
     make: "会話の文を、blue_keyで暗号化する",
     check: "届いた値をblue_keyで復号する",
@@ -142,9 +136,5 @@ export const TERMS: Record<number, Term[]> = {
   8: [{
     title: "blue_key とは",
     text: "「会話」を暗号化する共通鍵",
-  }],
-  10: [{
-    title: "チケットとは",
-    text: "一度握手した相手だと示す値",
   }],
 }

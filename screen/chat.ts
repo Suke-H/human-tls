@@ -168,7 +168,7 @@ export async function wait<const Steps extends readonly PeerStep[]>(steps: Steps
   await end_turn()
   const first = steps[0]!.step
   const last = steps.at(-1)!.step
-  const range = first === last ? `手順 ${first} / 11` : `手順 ${first} から ${last} / 11`
+  const range = first === last ? `手順 ${first} / 10` : `手順 ${first} から ${last} / 10`
   progress.textContent = `${range}：${peer} からの値を待っています`
 
   let count = 0
@@ -229,7 +229,7 @@ export async function confirm(question: string, value: Hex): Promise<void> {
  */
 export async function write(): Promise<string> {
   await end_turn()
-  progress.textContent = `${step_name(11, "Application Data")}：自分の番`
+  progress.textContent = `${step_name(10, "Application Data")}：自分の番`
   return input("会話の文", "送る", text => text)
 }
 
@@ -364,10 +364,10 @@ async function end_turn(): Promise<void> {
  *
  * @param step - 手順の番号
  * @param name - 名前
- * @returns 例：`"手順 5 / 11　Certificate"`
+ * @returns 例：`"手順 5 / 10　Certificate"`
  */
 function step_name(step: number, name: string): string {
-  return `手順 ${step} / 11　${name}`
+  return `手順 ${step} / 10　${name}`
 }
 
 /**

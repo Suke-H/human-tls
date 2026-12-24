@@ -10,7 +10,7 @@ import type { Hex, KeyPair } from "../keys.ts"
  *
  * @param shared_key - 共通鍵（16進）
  * @param handshake_log - ClientHello から、server の Finished まで
- * @returns blue_key。NewSessionTicket と Application Data を暗号化する鍵
+ * @returns blue_key。Application Data を暗号化する鍵
  */
 export function step08_make_blue_key(shared_key: Hex, handshake_log: Hex[]): KeyPair {
   const secret = master_secret(shared_key)
