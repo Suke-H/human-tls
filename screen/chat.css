@@ -1,0 +1,194 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #161616);
+  --ink: light-dark(#161616, #f2f2f2);
+  --mine: light-dark(#e4e4e4, #3a3a3a);
+  --peer: light-dark(#f3f3f3, #262626);
+  --line: light-dark(#8a8a8a, #7a7a7a);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.6 "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+#progress {
+  flex: 1 1 240px;
+}
+#log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.post {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px minmax(0, auto);
+  gap: 2px 10px;
+  align-self: flex-start;
+  max-width: min(80%, 900px);
+  animation: rise 0.45s ease-out;
+}
+.mine {
+  grid-template-columns: minmax(0, auto) 44px;
+  align-self: flex-end;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--peer);
+}
+.icon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.post .icon {
+  grid-row: 1 / 3;
+}
+.mine .icon {
+  grid-column: 2;
+}
+.mine .name,
+.mine article {
+  grid-column: 1;
+}
+.mine .name {
+  grid-row: 1;
+  text-align: right;
+}
+article {
+  padding: 12px 16px;
+  border-radius: 4px 16px 16px 16px;
+  background: var(--peer);
+  overflow-wrap: anywhere;
+}
+.mine article {
+  grid-row: 2;
+  justify-self: end;
+  border-radius: 16px 4px 16px 16px;
+  background: var(--mine);
+}
+article p {
+  white-space: pre-wrap;
+  animation: appear 0.4s ease-out;
+}
+article button {
+  margin: 8px 8px 0 0;
+}
+.working {
+  display: flex;
+  gap: 6px;
+  padding: 10px 0 4px;
+}
+.working i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: work 1.2s infinite ease-in-out;
+}
+.working i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.working i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes work {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: translateY(-7px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .post, article p, .working i { animation: none; }
+}
+#who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+form {
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--line);
+}
+form div {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+textarea {
+  flex: 1;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+}
+button,
+header a {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover,
+header a:hover {
+  background: var(--peer);
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 600px) {
+  header,
+  #log,
+  form {
+    padding-inline: 12px;
+  }
+  .post {
+    max-width: 98%;
+  }
+}
