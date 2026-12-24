@@ -1,6 +1,6 @@
 import { lock_text, unlock_text } from "../crypto/lock.ts"
 import type { Key } from "../keys.ts"
-import { add_text, send, wait, write } from "../screen/chat.ts"
+import { add_text, send, show_received, show_talk_step, wait, write } from "../screen/chat.ts"
 import { my_keys, role, talk_log } from "../state.ts"
 
 /** client から順番に、交互に会話する。 */
@@ -9,6 +9,7 @@ export async function talk(): Promise<void> {
 
   // 手順 14　Application Data
   // 会話の文を blue_key で暗号化して、交互に送り合う。2人だけが読めるようにするため
+  await show_talk_step(14, "Application Data")
   while (true) {
     if (role === "client") {
       talk_log.push({ who: "client", text: await say(blue_key.client) })
@@ -39,7 +40,8 @@ async function say(key: Key): Promise<string> {
  * @returns 相手が入力した文
  */
 async function read(key: Key): Promise<string> {
-  const received = await wait([{ step: 14, name: "Application Data", encrypted_with: key.name }])
+  const received = await wait([{ step: 14, name: "Application Data", explained: true }])
+  await show_received(14, "Application Data", received["Application Data"], key)
   const text = unlock_text(key, received["Application Data"])
   add_text(text)
   return text

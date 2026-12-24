@@ -1,4 +1,4 @@
-import { wait_for_button, send, show, wait } from "../screen/chat.ts"
+import { send, show, show_result, wait, wait_for_button, wait_for_check } from "../screen/chat.ts"
 import { handshake_log, my_keys, role } from "../state.ts"
 import { step01_check_client_hello, step01_make_client_hello } from "../steps/step01_client_hello.ts"
 
@@ -26,9 +26,10 @@ async function server_waits(): Promise<void> {
 
   // 手順 1　ClientHello
   // client の公開鍵を受け取る。2人で同じ共通鍵を作るため
+  await wait_for_check(1, "ClientHello", received.ClientHello)
   const client_hello = received.ClientHello
   const { public_key } = step01_check_client_hello(client_hello)
   my_keys.save({ peer_public_key: public_key })
-  await show("相手の公開鍵。KeyShare に入っていた", { peer_public_key: public_key })
+  await show_result(1, "ClientHello", { "相手の公開鍵": public_key })
   handshake_log.push(client_hello)
 }
